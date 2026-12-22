@@ -290,8 +290,14 @@ export const PublicLayout: React.FC<{ children: React.ReactNode }> = ({ children
               {pickLang(brandSettings.legalDisclaimer, lang)}
               {appMode === 'demo' && ' · Demo Mode'}
             </p>
-            <p className="whitespace-nowrap shrink-0">
-              © {new Date().getFullYear()} {brandSettings.brandName}
+            <p className="flex flex-wrap items-center gap-x-2 gap-y-1 sm:justify-end shrink-0">
+              <span className="whitespace-nowrap">© {new Date().getFullYear()} {brandSettings.brandName}</span>
+              <span aria-hidden="true">·</span>
+              <span className="font-mono text-[11px] text-[#F8F5EC]/75 whitespace-nowrap">v1.0.0</span>
+              <span aria-hidden="true">·</span>
+              <span className="whitespace-nowrap">
+                Powered by <span className="text-[#C8A96B] font-medium">NEXO ONE</span>
+              </span>
             </p>
           </div>
         </div>
