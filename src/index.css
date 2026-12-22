@@ -22,6 +22,7 @@
   --brand-muted: #74877A;
   --brand-font-display: "Cormorant Garamond", "Be Vietnam Pro", Georgia, serif;
   --brand-font-body: "Be Vietnam Pro", ui-sans-serif, system-ui, sans-serif;
+  --ease-luxury: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 html {
@@ -49,7 +50,259 @@ html {
   outline-offset: 2px;
 }
 
-/* Smooth hairline motion without layout thrashing */
+/* --------------------------------------------------------------------------
+ * GPU-Composited Luxury Motion Keyframes (zero layout thrash, 60fps silky)
+ * -------------------------------------------------------------------------- */
+@keyframes pageEnter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes heroFadeUp {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 22px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes kenBurnsSlow {
+  0% {
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+  100% {
+    transform: scale(1.075) translate3d(-1%, -0.5%, 0);
+  }
+}
+
+@keyframes marqueeScroll {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes drawerSlideIn {
+  from {
+    transform: translate3d(100%, 0, 0);
+  }
+  to {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes drawerSlideInLeft {
+  from {
+    transform: translate3d(-100%, 0, 0);
+  }
+  to {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes backdropFade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes modalScaleIn {
+  from {
+    opacity: 0;
+    transform: scale(0.96) translate3d(0, 12px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+}
+
+@keyframes toastSlideUp {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 16px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes progressFill {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes shimmerPulse {
+  0% {
+    opacity: 0.65;
+  }
+  50% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0.65;
+  }
+}
+
+.animate-page-enter {
+  animation: pageEnter 0.45s var(--ease-luxury) both;
+}
+
+.animate-hero-up {
+  animation: heroFadeUp 0.75s var(--ease-luxury) both;
+}
+
+.animate-hero-up-1 {
+  animation: heroFadeUp 0.75s var(--ease-luxury) 0.08s both;
+}
+
+.animate-hero-up-2 {
+  animation: heroFadeUp 0.75s var(--ease-luxury) 0.16s both;
+}
+
+.animate-hero-up-3 {
+  animation: heroFadeUp 0.75s var(--ease-luxury) 0.24s both;
+}
+
+.animate-ken-burns {
+  animation: kenBurnsSlow 11s ease-out forwards;
+  will-change: transform;
+}
+
+.animate-marquee {
+  display: flex;
+  width: max-content;
+  animation: marqueeScroll 32s linear infinite;
+  will-change: transform;
+}
+
+.marquee-wrapper:hover .animate-marquee {
+  animation-play-state: paused;
+}
+
+.animate-drawer-right {
+  animation: drawerSlideIn 0.35s var(--ease-luxury) both;
+}
+
+.animate-drawer-left {
+  animation: drawerSlideInLeft 0.35s var(--ease-luxury) both;
+}
+
+.animate-backdrop {
+  animation: backdropFade 0.25s ease-out both;
+}
+
+.animate-modal-pop {
+  animation: modalScaleIn 0.32s var(--ease-luxury) both;
+}
+
+.animate-toast {
+  animation: toastSlideUp 0.32s var(--ease-luxury) both;
+}
+
+.animate-progress-fill {
+  transform-origin: left center;
+  animation: progressFill 6.5s linear both;
+}
+
+.animate-shimmer {
+  animation: shimmerPulse 1.4s ease-in-out infinite;
+}
+
+/* Scroll-triggered reveal base classes */
+.reveal-base {
+  opacity: 0;
+  transform: translate3d(0, 24px, 0);
+  transition: opacity 0.65s var(--ease-luxury), transform 0.65s var(--ease-luxury);
+  will-change: transform, opacity;
+}
+
+.reveal-base.reveal-left {
+  transform: translate3d(-24px, 0, 0);
+}
+
+.reveal-base.reveal-right {
+  transform: translate3d(24px, 0, 0);
+}
+
+.reveal-base.reveal-scale {
+  transform: scale(0.96) translate3d(0, 14px, 0);
+}
+
+.reveal-base.is-visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+/* Silky button hover sheen & press response */
+.btn-luxury {
+  position: relative;
+  overflow: hidden;
+  transition: background-color 0.25s var(--ease-luxury), color 0.25s var(--ease-luxury), border-color 0.25s var(--ease-luxury), transform 0.16s var(--ease-luxury);
+}
+
+.btn-luxury:active {
+  transform: scale(0.975);
+}
+
+.btn-luxury::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-color: rgba(255, 255, 255, 0.1);
+  transform: translate3d(-105%, 0, 0);
+  transition: transform 0.45s var(--ease-luxury);
+  pointer-events: none;
+}
+
+.btn-luxury:hover::after {
+  transform: translate3d(105%, 0, 0);
+}
+
+/* Sliding champagne underline for navigation links */
+.nav-underline {
+  position: relative;
+}
+
+.nav-underline::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -2px;
+  width: 100%;
+  height: 1.5px;
+  background-color: var(--brand-accent);
+  transform: scaleX(0);
+  transform-origin: right center;
+  transition: transform 0.3s var(--ease-luxury);
+}
+
+.nav-underline:hover::after,
+.nav-underline.is-active::after {
+  transform: scaleX(1);
+  transform-origin: left center;
+}
+
+/* Smooth reduced motion respect */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
@@ -57,9 +310,13 @@ html {
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+  .reveal-base {
+    opacity: 1 !important;
+    transform: none !important;
+  }
 }
 
-/* Subtle horizontal scrollbar hiding for horizontal tab bars */
+/* Subtle horizontal scrollbar hiding */
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }
@@ -69,42 +326,16 @@ html {
 }
 
 /* Utility classes driven by dynamic Brand Settings variables */
-.bg-brand-primary {
-  background-color: var(--brand-primary);
-}
-.bg-brand-deep {
-  background-color: var(--brand-deep);
-}
-.bg-brand-accent {
-  background-color: var(--brand-accent);
-}
-.bg-brand-ivory {
-  background-color: var(--brand-ivory);
-}
-.text-brand-primary {
-  color: var(--brand-primary);
-}
-.text-brand-deep {
-  color: var(--brand-deep);
-}
-.text-brand-accent {
-  color: var(--brand-accent);
-}
-.text-brand-muted {
-  color: var(--brand-muted);
-}
-.border-brand-primary {
-  border-color: var(--brand-primary);
-}
-.border-brand-accent {
-  border-color: var(--brand-accent);
-}
-.hover\:bg-brand-deep:hover {
-  background-color: var(--brand-deep);
-}
-.hover\:text-brand-primary:hover {
-  color: var(--brand-primary);
-}
-.hover\:text-brand-accent:hover {
-  color: var(--brand-accent);
-}
+.bg-brand-primary { background-color: var(--brand-primary); }
+.bg-brand-deep { background-color: var(--brand-deep); }
+.bg-brand-accent { background-color: var(--brand-accent); }
+.bg-brand-ivory { background-color: var(--brand-ivory); }
+.text-brand-primary { color: var(--brand-primary); }
+.text-brand-deep { color: var(--brand-deep); }
+.text-brand-accent { color: var(--brand-accent); }
+.text-brand-muted { color: var(--brand-muted); }
+.border-brand-primary { border-color: var(--brand-primary); }
+.border-brand-accent { border-color: var(--brand-accent); }
+.hover\:bg-brand-deep:hover { background-color: var(--brand-deep); }
+.hover\:text-brand-primary:hover { color: var(--brand-primary); }
+.hover\:text-brand-accent:hover { color: var(--brand-accent); }

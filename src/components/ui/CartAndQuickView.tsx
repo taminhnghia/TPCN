@@ -27,12 +27,12 @@ export const CartDrawer: React.FC = () => {
   return (
     <div className="fixed inset-0 z-50 flex justify-end">
       <div
-        className="fixed inset-0 bg-black/45"
+        className="animate-backdrop fixed inset-0 bg-black/45"
         onClick={() => setCartDrawerOpen(false)}
         aria-hidden="true"
       />
       <aside
-        className="relative z-10 w-full max-w-md bg-[#F8F5EC] h-full flex flex-col border-l border-[#203C30]/15"
+        className="animate-drawer-right relative z-10 w-full max-w-md bg-[#F8F5EC] h-full flex flex-col border-l border-[#203C30]/15"
         aria-label={t('nav.cart')}
       >
         <div className="flex items-center justify-between px-6 py-5 border-b border-[#203C30]/12 bg-white">
@@ -198,8 +198,8 @@ export const QuickViewModal: React.FC = () => {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-      <div className="fixed inset-0 bg-black/50" onClick={handleClose} aria-hidden="true" />
-      <div className="relative z-10 w-full max-w-3xl bg-white border border-[#203C30]/15 grid grid-cols-1 md:grid-cols-2 overflow-hidden max-h-[90vh] overflow-y-auto">
+      <div className="animate-backdrop fixed inset-0 bg-black/50" onClick={handleClose} aria-hidden="true" />
+      <div className="animate-modal-pop relative z-10 w-full max-w-3xl bg-white border border-[#203C30]/15 grid grid-cols-1 md:grid-cols-2 overflow-hidden max-h-[90vh] overflow-y-auto">
         <button
           type="button"
           onClick={handleClose}

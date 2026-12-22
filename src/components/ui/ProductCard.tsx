@@ -34,22 +34,22 @@ export const ProductCard: React.FC<{ product: Product }> = ({ product }) => {
   };
 
   return (
-    <article className="group flex flex-col h-full bg-white border border-[#203C30]/10 hover:border-[#203C30]/30 transition-colors">
+    <article className="group flex flex-col h-full bg-white border border-[#203C30]/10 hover:border-[#C8A96B]/70 transition-all duration-300 ease-out hover:-translate-y-1">
       <div className="relative overflow-hidden">
         <Link to={`/products/${product.slug}`} className="block">
           <SafeImage
             src={product.images[0]}
             alt={pickLang(product.name, lang)}
             aspectClass="aspect-[4/3]"
-            className="group-hover:[&_img]:scale-[1.03]"
+            className="group-hover:[&_img]:scale-[1.06]"
           />
         </Link>
-        <div className="absolute top-3 right-3 flex flex-col gap-1.5">
+        <div className="absolute top-3 right-3 flex flex-col gap-1.5 transition-all duration-300 sm:opacity-85 sm:group-hover:opacity-100">
           <button
             type="button"
             onClick={() => toggleWishlist(product.id)}
             aria-label={isWishlisted ? 'Bỏ yêu thích' : 'Lưu yêu thích'}
-            className="w-9 h-9 flex items-center justify-center bg-white border border-[#203C30]/15 text-[#203C30] hover:bg-[#203C30] hover:text-[#F8F5EC] transition-colors"
+            className="w-9 h-9 flex items-center justify-center bg-white border border-[#203C30]/15 text-[#203C30] hover:bg-[#203C30] hover:text-[#F8F5EC] active:scale-95 transition-all duration-200"
           >
             <Heart className={`w-4 h-4 ${isWishlisted ? 'fill-current text-[#203C30] group-hover:text-[#C8A96B]' : ''}`} />
           </button>
@@ -57,7 +57,7 @@ export const ProductCard: React.FC<{ product: Product }> = ({ product }) => {
             type="button"
             onClick={() => setQuickViewProduct(product)}
             aria-label={t('action.quickView')}
-            className="w-9 h-9 flex items-center justify-center bg-white border border-[#203C30]/15 text-[#203C30] hover:bg-[#203C30] hover:text-[#F8F5EC] transition-colors"
+            className="w-9 h-9 flex items-center justify-center bg-white border border-[#203C30]/15 text-[#203C30] hover:bg-[#203C30] hover:text-[#F8F5EC] active:scale-95 transition-all duration-200"
           >
             <Eye className="w-4 h-4" />
           </button>
@@ -99,7 +99,7 @@ export const ProductCard: React.FC<{ product: Product }> = ({ product }) => {
             type="button"
             onClick={handleAdd}
             disabled={stockCount <= 0}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-[#203C30] text-[#F8F5EC] text-xs font-medium hover:bg-[#142C24] disabled:opacity-40 transition-colors whitespace-nowrap shrink-0"
+            className="btn-luxury inline-flex items-center gap-1.5 px-3.5 py-2 bg-[#203C30] text-[#F8F5EC] text-xs font-medium hover:bg-[#142C24] disabled:opacity-40 whitespace-nowrap shrink-0"
           >
             <ShoppingBag className="w-3.5 h-3.5" />
             <span>{stockCount <= 0 ? t('stock.out') : lang === 'vi' ? 'Thêm' : 'Add'}</span>

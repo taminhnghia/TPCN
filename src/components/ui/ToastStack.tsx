@@ -14,7 +14,7 @@ export const ToastStack: React.FC = () => {
       {toasts.map((toast) => (
         <div
           key={toast.id}
-          className="flex items-start gap-3 bg-[#142C24] text-[#F8F5EC] border border-[#C8A96B]/40 px-4 py-3 text-sm"
+          className="animate-toast flex items-start gap-3 bg-[#142C24] text-[#F8F5EC] border border-[#C8A96B]/40 px-4 py-3 text-sm"
         >
           {toast.type === 'success' && <CheckCircle2 className="w-4 h-4 text-[#C8A96B] shrink-0 mt-0.5" />}
           {toast.type === 'error' && <AlertCircle className="w-4 h-4 text-[#E5A9A9] shrink-0 mt-0.5" />}

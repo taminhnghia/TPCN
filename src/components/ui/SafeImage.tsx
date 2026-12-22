@@ -8,6 +8,7 @@ interface SafeImageProps {
   className?: string;
   aspectClass?: string;
   loading?: 'lazy' | 'eager';
+  fetchPriority?: 'high' | 'low' | 'auto';
 }
 
 export const SafeImage: React.FC<SafeImageProps> = ({
@@ -16,8 +17,10 @@ export const SafeImage: React.FC<SafeImageProps> = ({
   className,
   aspectClass = 'aspect-[4/3]',
   loading = 'lazy',
+  fetchPriority = 'auto',
 }) => {
   const [failed, setFailed] = useState(false);
+  const [loaded, setLoaded] = useState(loading === 'eager');
 
   if (!src || failed) {
     return (
@@ -37,14 +40,21 @@ export const SafeImage: React.FC<SafeImageProps> = ({
   }
 
   return (
-    <div className={cn(aspectClass, 'overflow-hidden bg-[#EFEADF]', className)}>
+    <div className={cn(aspectClass, 'overflow-hidden bg-[#EFEADF] relative', className)}>
+      {!loaded && <div className="absolute inset-0 bg-[#E9E3D7] animate-shimmer" aria-hidden="true" />}
       <img
         src={src}
         alt={alt}
         loading={loading}
+        decoding="async"
+        fetchPriority={fetchPriority}
         referrerPolicy="no-referrer"
+        onLoad={() => setLoaded(true)}
         onError={() => setFailed(true)}
-        className="w-full h-full object-cover transition-transform duration-500 ease-out"
+        className={cn(
+          'w-full h-full object-cover transition-all duration-700 ease-out will-change-transform',
+          loaded ? 'opacity-100' : 'opacity-0'
+        )}
       />
     </div>
   );

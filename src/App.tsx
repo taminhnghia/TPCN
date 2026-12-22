@@ -1,28 +1,36 @@
-import React, { useEffect } from 'react';
+import React, { Suspense, lazy, useEffect } from 'react';
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { I18nProvider } from '@/src/context/I18nContext';
 import { StoreProvider } from '@/src/context/StoreContext';
 import { ErrorBoundary } from '@/src/components/ui/ErrorBoundary';
 import { ToastStack } from '@/src/components/ui/ToastStack';
+import { RouteLoader } from '@/src/components/ui/Motion';
 import { PublicLayout } from '@/src/components/layout/PublicLayout';
 import { HomePage } from '@/src/pages/HomePage';
-import { ShopPage } from '@/src/pages/ShopPage';
-import { ProductDetailPage } from '@/src/pages/ProductDetailPage';
-import { AboutPage, IngredientsPage, QualityPage } from '@/src/pages/AboutAndQualityPages';
-import {
-  FaqPage,
-  GiftPage,
-  JournalDetailPage,
-  JournalPage,
-  PromotionsPage,
-  SearchPage,
-  StoresPage,
-  WishlistPage,
-} from '@/src/pages/JournalAndContentPages';
-import { ContactPage, DistributorsPage, PolicyPage } from '@/src/pages/DistributorAndContactPages';
-import { AccountPage, CartPage, CheckoutPage, OrderTrackingPage } from '@/src/pages/EcommercePages';
-import { AdminDashboardPage } from '@/src/pages/admin/AdminDashboardPage';
+
+// Lazy-load secondary routes so initial homepage loads instantly without Recharts/QR/Zod/Admin chunks
+const ShopPage = lazy(() => import('@/src/pages/ShopPage').then((m) => ({ default: m.ShopPage })));
+const ProductDetailPage = lazy(() => import('@/src/pages/ProductDetailPage').then((m) => ({ default: m.ProductDetailPage })));
+const AboutPage = lazy(() => import('@/src/pages/AboutAndQualityPages').then((m) => ({ default: m.AboutPage })));
+const QualityPage = lazy(() => import('@/src/pages/AboutAndQualityPages').then((m) => ({ default: m.QualityPage })));
+const IngredientsPage = lazy(() => import('@/src/pages/AboutAndQualityPages').then((m) => ({ default: m.IngredientsPage })));
+const JournalPage = lazy(() => import('@/src/pages/JournalAndContentPages').then((m) => ({ default: m.JournalPage })));
+const JournalDetailPage = lazy(() => import('@/src/pages/JournalAndContentPages').then((m) => ({ default: m.JournalDetailPage })));
+const PromotionsPage = lazy(() => import('@/src/pages/JournalAndContentPages').then((m) => ({ default: m.PromotionsPage })));
+const GiftPage = lazy(() => import('@/src/pages/JournalAndContentPages').then((m) => ({ default: m.GiftPage })));
+const StoresPage = lazy(() => import('@/src/pages/JournalAndContentPages').then((m) => ({ default: m.StoresPage })));
+const FaqPage = lazy(() => import('@/src/pages/JournalAndContentPages').then((m) => ({ default: m.FaqPage })));
+const SearchPage = lazy(() => import('@/src/pages/JournalAndContentPages').then((m) => ({ default: m.SearchPage })));
+const WishlistPage = lazy(() => import('@/src/pages/JournalAndContentPages').then((m) => ({ default: m.WishlistPage })));
+const DistributorsPage = lazy(() => import('@/src/pages/DistributorAndContactPages').then((m) => ({ default: m.DistributorsPage })));
+const ContactPage = lazy(() => import('@/src/pages/DistributorAndContactPages').then((m) => ({ default: m.ContactPage })));
+const PolicyPage = lazy(() => import('@/src/pages/DistributorAndContactPages').then((m) => ({ default: m.PolicyPage })));
+const CartPage = lazy(() => import('@/src/pages/EcommercePages').then((m) => ({ default: m.CartPage })));
+const CheckoutPage = lazy(() => import('@/src/pages/EcommercePages').then((m) => ({ default: m.CheckoutPage })));
+const OrderTrackingPage = lazy(() => import('@/src/pages/EcommercePages').then((m) => ({ default: m.OrderTrackingPage })));
+const AccountPage = lazy(() => import('@/src/pages/EcommercePages').then((m) => ({ default: m.AccountPage })));
+const AdminDashboardPage = lazy(() => import('@/src/pages/admin/AdminDashboardPage').then((m) => ({ default: m.AdminDashboardPage })));
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -36,13 +44,15 @@ const queryClient = new QueryClient({
 const ScrollToTop: React.FC = () => {
   const { pathname } = useLocation();
   useEffect(() => {
-    window.scrollTo(0, 0);
+    window.scrollTo({ top: 0, behavior: 'auto' });
   }, [pathname]);
   return null;
 };
 
 const WrapPublic: React.FC<{ children: React.ReactNode }> = ({ children }) => (
-  <PublicLayout>{children}</PublicLayout>
+  <PublicLayout>
+    <Suspense fallback={<RouteLoader />}>{children}</Suspense>
+  </PublicLayout>
 );
 
 export default function App() {
@@ -55,7 +65,7 @@ export default function App() {
               <ScrollToTop />
               <Routes>
                 {/* Public Front-End */}
-                <Route path="/" element={<WrapPublic><HomePage /></WrapPublic>} />
+                <Route path="/" element={<PublicLayout><HomePage /></PublicLayout>} />
                 <Route path="/about" element={<WrapPublic><AboutPage /></WrapPublic>} />
                 <Route path="/shop" element={<WrapPublic><ShopPage /></WrapPublic>} />
                 <Route path="/products/:slug" element={<WrapPublic><ProductDetailPage /></WrapPublic>} />
@@ -83,8 +93,22 @@ export default function App() {
                 <Route path="/payment-policy" element={<WrapPublic><PolicyPage slug="payment-policy" /></WrapPublic>} />
 
                 {/* Admin Dashboard & CMS */}
-                <Route path="/admin" element={<AdminDashboardPage />} />
-                <Route path="/admin/*" element={<AdminDashboardPage />} />
+                <Route
+                  path="/admin"
+                  element={
+                    <Suspense fallback={<RouteLoader />}>
+                      <AdminDashboardPage />
+                    </Suspense>
+                  }
+                />
+                <Route
+                  path="/admin/*"
+                  element={
+                    <Suspense fallback={<RouteLoader />}>
+                      <AdminDashboardPage />
+                    </Suspense>
+                  }
+                />
 
                 {/* Fallback */}
                 <Route path="*" element={<Navigate to="/" replace />} />

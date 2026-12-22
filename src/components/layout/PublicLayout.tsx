@@ -6,6 +6,7 @@ import { useStore } from '@/src/context/StoreContext';
 import { pickLang } from '@/src/lib/utils';
 import { CartDrawer, QuickViewModal } from '@/src/components/ui/CartAndQuickView';
 import { OfflineIndicator, PWAInstallButton } from '@/src/components/ui/PWAControls';
+import { ScrollProgressBar, ScrollToTopFab } from '@/src/components/ui/Motion';
 
 export const PublicLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { brandSettings, cartCount, setCartDrawerOpen, wishlist, appMode } = useStore();
@@ -78,10 +79,10 @@ export const PublicLayout: React.FC<{ children: React.ReactNode }> = ({ children
               <Link
                 key={link.to}
                 to={link.to}
-                className={`text-sm font-medium whitespace-nowrap shrink-0 pb-0.5 transition-colors border-b ${
+                className={`nav-underline text-sm font-medium whitespace-nowrap shrink-0 pb-0.5 transition-colors ${
                   isActive(link.to)
-                    ? 'text-[#142C24] border-[#C8A96B]'
-                    : 'text-[#4A584F] border-transparent hover:text-[#142C24] hover:border-[#203C30]/30'
+                    ? 'is-active text-[#142C24]'
+                    : 'text-[#4A584F] hover:text-[#142C24]'
                 }`}
               >
                 {link.label}
@@ -136,13 +137,14 @@ export const PublicLayout: React.FC<{ children: React.ReactNode }> = ({ children
             </button>
           </div>
         </div>
+        <ScrollProgressBar />
       </header>
 
       {/* Mobile Navigation Drawer */}
       {mobileOpen && (
         <div className="fixed inset-0 z-50 lg:hidden flex">
-          <div className="fixed inset-0 bg-black/45" onClick={() => setMobileOpen(false)} />
-          <div className="relative z-10 w-80 max-w-[85vw] bg-white h-full flex flex-col">
+          <div className="animate-backdrop fixed inset-0 bg-black/45" onClick={() => setMobileOpen(false)} />
+          <div className="animate-drawer-left relative z-10 w-80 max-w-[85vw] bg-white h-full flex flex-col">
             <div className="flex items-center justify-between px-5 h-16 border-b border-[#203C30]/12">
               <span className="font-display text-2xl font-semibold text-[#142C24]">
                 {brandSettings.brandName}
@@ -212,7 +214,7 @@ export const PublicLayout: React.FC<{ children: React.ReactNode }> = ({ children
       )}
 
       {/* Main Content */}
-      <main className="flex-1">{children}</main>
+      <main key={location.pathname} className="flex-1 animate-page-enter">{children}</main>
 
       {/* Section 15: Corporate Footer */}
       <footer className="bg-[#142C24] text-[#F8F5EC]">
@@ -297,6 +299,7 @@ export const PublicLayout: React.FC<{ children: React.ReactNode }> = ({ children
 
       <CartDrawer />
       <QuickViewModal />
+      <ScrollToTopFab />
       <OfflineIndicator />
     </div>
   );
