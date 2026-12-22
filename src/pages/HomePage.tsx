@@ -156,6 +156,10 @@ export const HomePage: React.FC = () => {
                 : 'h-[calc(100svh-58px)] min-h-[460px] max-h-[740px]'
           : 'min-h-[520px]';
 
+        const desktopHeightClass = hasAnnouncement
+          ? 'lg:h-[calc(100svh-104px)] lg:min-h-[520px] lg:max-h-[860px]'
+          : 'lg:h-[calc(100svh-68px)] lg:min-h-[520px] lg:max-h-[880px]';
+
         return (
           <section
             key="hero"
@@ -181,23 +185,23 @@ export const HomePage: React.FC = () => {
             )}
 
             <div
-              className={`max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 items-stretch relative z-10 ${mobileHeightClass} lg:h-auto lg:min-h-[620px] lg:max-h-none`}
+              className={`max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 items-stretch relative z-10 ${mobileHeightClass} ${desktopHeightClass}`}
             >
               <div
                 key={`copy-${currentBanner.id}`}
                 className={`lg:col-span-6 flex flex-col px-5 sm:px-10 lg:px-12 relative z-10 ${
                   isMobileCompact
-                    ? 'justify-end pb-6 pt-8 sm:pb-10 lg:justify-center lg:py-20'
-                    : 'justify-center py-12 lg:py-20'
+                    ? 'justify-end pb-6 pt-8 sm:pb-10 lg:justify-center lg:py-10 xl:py-14'
+                    : 'justify-center py-12 lg:py-10 xl:py-14'
                 }`}
               >
                 <p className="animate-hero-up text-[11px] sm:text-xs font-medium tracking-wider text-[#C8A96B] mb-2.5 sm:mb-4">
                   {pickLang(currentBanner.eyebrow, lang)}
                 </p>
-                <h1 className="animate-hero-up-1 font-display text-[32px] sm:text-5xl lg:text-6xl leading-[1.08] font-semibold text-[#F8F5EC] mb-3 sm:mb-5 [text-wrap:balance]">
+                <h1 className="animate-hero-up-1 font-display text-[32px] sm:text-5xl lg:text-[52px] xl:text-6xl leading-[1.08] font-semibold text-[#F8F5EC] mb-3 sm:mb-5 [text-wrap:balance]">
                   {pickLang(currentBanner.title, lang)}
                 </h1>
-                <p className="animate-hero-up-2 text-sm sm:text-lg text-[#F8F5EC]/85 leading-relaxed max-w-xl mb-5 sm:mb-8 line-clamp-2 sm:line-clamp-none">
+                <p className="animate-hero-up-2 text-sm sm:text-lg lg:text-base xl:text-lg text-[#F8F5EC]/85 leading-relaxed max-w-xl mb-5 sm:mb-7 line-clamp-2 sm:line-clamp-none">
                   {pickLang(currentBanner.subtitle, lang)}
                 </p>
                 <div className="animate-hero-up-3 flex flex-wrap items-center gap-2.5 sm:gap-3">
@@ -217,7 +221,7 @@ export const HomePage: React.FC = () => {
                 </div>
 
                 {activeBanners.length > 1 && (
-                  <div className="mt-5 sm:mt-10 flex items-center justify-between sm:justify-start gap-4">
+                  <div className="mt-5 sm:mt-8 flex items-center justify-between sm:justify-start gap-4">
                     <div className="flex items-center gap-1.5">
                       <button
                         type="button"
