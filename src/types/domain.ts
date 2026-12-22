@@ -73,6 +73,8 @@ export interface BrandSettings {
   announcementEnabled: boolean;
   announcementText: BilingualText;
   announcementLink: string;
+  mobileBottomNavEnabled?: boolean;
+  mobileHeroCompact?: boolean;
 }
 
 export interface Category {

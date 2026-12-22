@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, ChevronLeft, ChevronRight, FileCheck2, ShieldCheck, Star } from 'lucide-react';
 import { useI18n } from '@/src/context/I18nContext';
@@ -38,6 +38,7 @@ export const HomePage: React.FC = () => {
   const [bannerIdx, setBannerIdx] = useState(0);
   const [email, setEmail] = useState('');
   const [consent, setConsent] = useState(false);
+  const touchStartX = useRef<number | null>(null);
 
   useEffect(() => {
     if (activeBanners.length <= 1) return;
@@ -46,6 +47,23 @@ export const HomePage: React.FC = () => {
     }, 6500);
     return () => clearInterval(timer);
   }, [activeBanners.length, bannerIdx]);
+
+  const handleHeroTouchStart = (e: React.TouchEvent) => {
+    touchStartX.current = e.touches[0]?.clientX ?? null;
+  };
+
+  const handleHeroTouchEnd = (e: React.TouchEvent) => {
+    if (touchStartX.current === null || activeBanners.length <= 1) return;
+    const endX = e.changedTouches[0]?.clientX ?? touchStartX.current;
+    const delta = endX - touchStartX.current;
+    touchStartX.current = null;
+    if (Math.abs(delta) < 45) return;
+    if (delta < 0) {
+      setBannerIdx((prev) => (prev + 1) % activeBanners.length);
+    } else {
+      setBannerIdx((prev) => (prev - 1 + activeBanners.length) % activeBanners.length);
+    }
+  };
 
   useSeoMeta({
     title: brandSettings.seoTitle,
@@ -125,46 +143,87 @@ export const HomePage: React.FC = () => {
     switch (sectionId) {
       case 'hero': {
         if (!currentBanner) return null;
+        const isMobileCompact = brandSettings.mobileHeroCompact ?? true;
+        const hasBottomNav = brandSettings.mobileBottomNavEnabled ?? true;
+        const hasAnnouncement = brandSettings.announcementEnabled;
+        const mobileHeightClass = isMobileCompact
+          ? hasAnnouncement && hasBottomNav
+            ? 'h-[calc(100svh-154px)] min-h-[450px] max-h-[680px]'
+            : hasBottomNav
+              ? 'h-[calc(100svh-118px)] min-h-[450px] max-h-[700px]'
+              : hasAnnouncement
+                ? 'h-[calc(100svh-94px)] min-h-[460px] max-h-[720px]'
+                : 'h-[calc(100svh-58px)] min-h-[460px] max-h-[740px]'
+          : 'min-h-[520px]';
+
         return (
-          <section key="hero" className="relative bg-[#142C24] text-[#F8F5EC] overflow-hidden">
-            <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 min-h-[540px] lg:min-h-[620px] items-stretch">
+          <section
+            key="hero"
+            onTouchStart={handleHeroTouchStart}
+            onTouchEnd={handleHeroTouchEnd}
+            className="relative bg-[#142C24] text-[#F8F5EC] overflow-hidden select-none lg:select-auto"
+          >
+            {/* Mobile full-bleed background image + high-contrast dark green scrim */}
+            {isMobileCompact && (
+              <div className="lg:hidden absolute inset-0 z-0 overflow-hidden">
+                <img
+                  key={`m-img-${currentBanner.id}`}
+                  src={currentBanner.imageUrl}
+                  alt=""
+                  aria-hidden="true"
+                  fetchPriority="high"
+                  decoding="async"
+                  referrerPolicy="no-referrer"
+                  className="animate-ken-burns w-full h-full object-cover object-center"
+                />
+                <div className="absolute inset-0 bg-[#142C24]/60" />
+              </div>
+            )}
+
+            <div
+              className={`max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 items-stretch relative z-10 ${mobileHeightClass} lg:h-auto lg:min-h-[620px] lg:max-h-none`}
+            >
               <div
                 key={`copy-${currentBanner.id}`}
-                className="lg:col-span-6 flex flex-col justify-center px-6 sm:px-10 lg:px-12 py-14 lg:py-20 relative z-10"
+                className={`lg:col-span-6 flex flex-col px-5 sm:px-10 lg:px-12 relative z-10 ${
+                  isMobileCompact
+                    ? 'justify-end pb-6 pt-8 sm:pb-10 lg:justify-center lg:py-20'
+                    : 'justify-center py-12 lg:py-20'
+                }`}
               >
-                <p className="animate-hero-up text-xs font-medium tracking-wider text-[#C8A96B] mb-4">
+                <p className="animate-hero-up text-[11px] sm:text-xs font-medium tracking-wider text-[#C8A96B] mb-2.5 sm:mb-4">
                   {pickLang(currentBanner.eyebrow, lang)}
                 </p>
-                <h1 className="animate-hero-up-1 font-display text-4xl sm:text-5xl lg:text-6xl leading-[1.08] font-semibold text-[#F8F5EC] mb-5 [text-wrap:balance]">
+                <h1 className="animate-hero-up-1 font-display text-[32px] sm:text-5xl lg:text-6xl leading-[1.08] font-semibold text-[#F8F5EC] mb-3 sm:mb-5 [text-wrap:balance]">
                   {pickLang(currentBanner.title, lang)}
                 </h1>
-                <p className="animate-hero-up-2 text-base sm:text-lg text-[#F8F5EC]/80 leading-relaxed max-w-xl mb-8">
+                <p className="animate-hero-up-2 text-sm sm:text-lg text-[#F8F5EC]/85 leading-relaxed max-w-xl mb-5 sm:mb-8 line-clamp-2 sm:line-clamp-none">
                   {pickLang(currentBanner.subtitle, lang)}
                 </p>
-                <div className="animate-hero-up-3 flex flex-wrap items-center gap-3">
+                <div className="animate-hero-up-3 flex flex-wrap items-center gap-2.5 sm:gap-3">
                   <Link
                     to={currentBanner.primaryCtaHref}
-                    className="btn-luxury group inline-flex items-center gap-2 px-6 py-3 bg-[#C8A96B] text-[#142C24] text-sm font-semibold hover:bg-[#d8bc82] whitespace-nowrap shrink-0"
+                    className="btn-luxury group inline-flex items-center justify-center gap-2 px-5 sm:px-6 py-2.5 sm:py-3 min-h-[44px] bg-[#C8A96B] text-[#142C24] text-sm font-semibold hover:bg-[#d8bc82] whitespace-nowrap shrink-0"
                   >
                     {pickLang(currentBanner.primaryCtaLabel, lang)}
                     <ArrowRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1" />
                   </Link>
                   <Link
                     to={currentBanner.secondaryCtaHref}
-                    className="btn-luxury inline-flex items-center gap-2 px-6 py-3 border border-[#F8F5EC]/35 text-[#F8F5EC] text-sm font-medium hover:bg-[#F8F5EC]/10 whitespace-nowrap shrink-0"
+                    className="btn-luxury inline-flex items-center justify-center gap-2 px-4 sm:px-6 py-2.5 sm:py-3 min-h-[44px] border border-[#F8F5EC]/45 text-[#F8F5EC] text-sm font-medium hover:bg-[#F8F5EC]/10 whitespace-nowrap shrink-0"
                   >
                     {pickLang(currentBanner.secondaryCtaLabel, lang)}
                   </Link>
                 </div>
 
                 {activeBanners.length > 1 && (
-                  <div className="mt-10 flex items-center gap-4">
+                  <div className="mt-5 sm:mt-10 flex items-center justify-between sm:justify-start gap-4">
                     <div className="flex items-center gap-1.5">
                       <button
                         type="button"
                         onClick={() => setBannerIdx((i) => (i - 1 + activeBanners.length) % activeBanners.length)}
                         aria-label="Banner trước"
-                        className="w-9 h-9 border border-[#F8F5EC]/25 flex items-center justify-center hover:border-[#C8A96B] hover:text-[#C8A96B] active:scale-95 transition-all"
+                        className="w-10 h-10 sm:w-9 sm:h-9 border border-[#F8F5EC]/30 flex items-center justify-center hover:border-[#C8A96B] hover:text-[#C8A96B] active:scale-95 transition-all"
                       >
                         <ChevronLeft className="w-4 h-4" />
                       </button>
@@ -172,18 +231,18 @@ export const HomePage: React.FC = () => {
                         type="button"
                         onClick={() => setBannerIdx((i) => (i + 1) % activeBanners.length)}
                         aria-label="Banner tiếp theo"
-                        className="w-9 h-9 border border-[#F8F5EC]/25 flex items-center justify-center hover:border-[#C8A96B] hover:text-[#C8A96B] active:scale-95 transition-all"
+                        className="w-10 h-10 sm:w-9 sm:h-9 border border-[#F8F5EC]/30 flex items-center justify-center hover:border-[#C8A96B] hover:text-[#C8A96B] active:scale-95 transition-all"
                       >
                         <ChevronRight className="w-4 h-4" />
                       </button>
                     </div>
                     <div className="flex items-center gap-3">
-                      <div className="flex items-center gap-2 text-xs font-mono text-[#F8F5EC]/75 tabular-nums">
+                      <div className="flex items-center gap-1.5 text-xs font-mono text-[#F8F5EC]/80 tabular-nums">
                         <span>{String(bannerIdx + 1).padStart(2, '0')}</span>
                         <span aria-hidden="true">/</span>
                         <span>{String(activeBanners.length).padStart(2, '0')}</span>
                       </div>
-                      <div className="w-20 h-[2px] bg-[#F8F5EC]/20 overflow-hidden">
+                      <div className="w-16 sm:w-20 h-[2px] bg-[#F8F5EC]/25 overflow-hidden">
                         <div key={`prog-${bannerIdx}`} className="animate-progress-fill h-full bg-[#C8A96B]" />
                       </div>
                     </div>
@@ -191,7 +250,11 @@ export const HomePage: React.FC = () => {
                 )}
               </div>
 
-              <div className="lg:col-span-6 relative min-h-[320px] lg:min-h-full overflow-hidden">
+              <div
+                className={`lg:col-span-6 relative overflow-hidden ${
+                  isMobileCompact ? 'hidden lg:block lg:min-h-full' : 'min-h-[280px] lg:min-h-full'
+                }`}
+              >
                 <img
                   key={`img-${currentBanner.id}`}
                   src={currentBanner.imageUrl}
@@ -252,8 +315,8 @@ export const HomePage: React.FC = () => {
 
       case 'categories':
         return (
-          <section key="categories" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-20">
-            <Reveal className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
+          <section key="categories" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-20">
+            <Reveal className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-7 lg:mb-10">
               <div>
                 <h2 className="font-display text-3xl sm:text-4xl text-[#142C24] mb-2">
                   {lang === 'vi' ? 'Danh mục sản phẩm' : 'Product categories'}
@@ -272,9 +335,13 @@ export const HomePage: React.FC = () => {
                 <ArrowRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1" />
               </Link>
             </Reveal>
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-5">
+            <div className="flex overflow-x-auto snap-x snap-mandatory gap-3.5 -mx-4 px-4 pb-2 no-scrollbar md:grid md:grid-cols-4 md:gap-5 md:mx-0 md:px-0 md:pb-0 md:overflow-visible">
               {activeCategories.map((cat, idx) => (
-                <Reveal key={cat.id} delayMs={idx * 55}>
+                <Reveal
+                  key={cat.id}
+                  delayMs={idx * 55}
+                  className="w-[62vw] max-w-[230px] shrink-0 snap-start md:w-auto md:max-w-none md:shrink"
+                >
                   <Link
                     to={`/collections/${cat.slug}`}
                     className="group bg-white border border-[#203C30]/10 hover:border-[#C8A96B]/70 hover:-translate-y-1 transition-all duration-300 flex flex-col h-full"
@@ -285,7 +352,7 @@ export const HomePage: React.FC = () => {
                       aspectClass="aspect-[4/3]"
                       className="group-hover:[&_img]:scale-[1.06]"
                     />
-                    <div className="p-4 flex items-center justify-between gap-2">
+                    <div className="p-3.5 md:p-4 flex items-center justify-between gap-2">
                       <span className="text-sm font-semibold text-[#142C24] truncate">
                         {pickLang(cat.name, lang)}
                       </span>
@@ -374,8 +441,8 @@ export const HomePage: React.FC = () => {
       case 'ingredients':
         return (
           <section key="ingredients" className="bg-[#142C24] text-[#F8F5EC]">
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-20">
-              <Reveal className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-20">
+              <Reveal className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-7 lg:mb-10">
                 <div>
                   <h2 className="font-display text-3xl sm:text-4xl text-[#F8F5EC] mb-2">
                     {lang === 'vi' ? 'Khám phá nguyên liệu' : 'Ingredient discovery'}
@@ -394,9 +461,13 @@ export const HomePage: React.FC = () => {
                   <ArrowRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1" />
                 </Link>
               </Reveal>
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+              <div className="flex overflow-x-auto snap-x snap-mandatory gap-4 -mx-4 px-4 pb-2 no-scrollbar md:grid md:grid-cols-2 lg:grid-cols-4 md:gap-6 md:mx-0 md:px-0 md:pb-0 md:overflow-visible">
                 {ingredients.slice(0, 4).map((ing, idx) => (
-                  <Reveal key={ing.id} delayMs={idx * 75}>
+                  <Reveal
+                    key={ing.id}
+                    delayMs={idx * 75}
+                    className="w-[74vw] max-w-[270px] shrink-0 snap-start md:w-auto md:max-w-none md:shrink"
+                  >
                     <Link
                       to={`/ingredients#${ing.slug}`}
                       className="group border border-[#F8F5EC]/15 hover:border-[#C8A96B] hover:-translate-y-1 transition-all duration-300 flex flex-col bg-[#203C30]/50 h-full"
@@ -407,7 +478,7 @@ export const HomePage: React.FC = () => {
                         aspectClass="aspect-[4/3]"
                         className="group-hover:[&_img]:scale-[1.06]"
                       />
-                      <div className="p-5 flex-1 flex flex-col">
+                      <div className="p-4 lg:p-5 flex-1 flex flex-col">
                         <p className="text-xs text-[#C8A96B] italic mb-1">{ing.scientificName}</p>
                         <h3 className="text-base font-semibold text-[#F8F5EC] mb-2">
                           {pickLang(ing.name, lang)}
@@ -484,8 +555,8 @@ export const HomePage: React.FC = () => {
       case 'gifts':
         return (
           <section key="gifts" className="bg-white border-y border-[#203C30]/10">
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-20">
-              <Reveal className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-20">
+              <Reveal className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-7 lg:mb-10">
                 <div>
                   <h2 className="font-display text-3xl sm:text-4xl text-[#142C24] mb-2">
                     {lang === 'vi' ? 'Bộ sưu tập quà tặng' : 'Gift collections'}
@@ -504,9 +575,13 @@ export const HomePage: React.FC = () => {
                   <ArrowRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1" />
                 </Link>
               </Reveal>
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+              <div className="flex overflow-x-auto snap-x snap-mandatory gap-4 -mx-4 px-4 pb-2 no-scrollbar sm:grid sm:grid-cols-2 lg:grid-cols-4 sm:gap-6 sm:mx-0 sm:px-0 sm:pb-0 sm:overflow-visible">
                 {giftCollections.filter((g) => g.active).map((col, idx) => (
-                  <Reveal key={col.id} delayMs={idx * 70}>
+                  <Reveal
+                    key={col.id}
+                    delayMs={idx * 70}
+                    className="w-[74vw] max-w-[270px] shrink-0 snap-start sm:w-auto sm:max-w-none sm:shrink"
+                  >
                     <Link
                       to={`/collections/${col.slug}`}
                       className="group flex flex-col border border-[#203C30]/10 hover:border-[#C8A96B]/70 hover:-translate-y-1 transition-all duration-300 bg-[#F8F5EC] h-full"
@@ -517,7 +592,7 @@ export const HomePage: React.FC = () => {
                         aspectClass="aspect-[4/3]"
                         className="group-hover:[&_img]:scale-[1.06]"
                       />
-                      <div className="p-5 flex-1 flex flex-col">
+                      <div className="p-4 lg:p-5 flex-1 flex flex-col">
                         <p className="text-xs text-[#74877A] mb-1">{pickLang(col.audience, lang)}</p>
                         <h3 className="text-base font-semibold text-[#142C24] mb-2">
                           {pickLang(col.name, lang)}

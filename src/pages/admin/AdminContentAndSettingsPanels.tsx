@@ -521,6 +521,37 @@ export const BrandSettingsPanel: React.FC = () => {
           <input value={brandSettings.announcementText.vi} onChange={(e) => updateBrandSettings({ announcementText: { ...brandSettings.announcementText, vi: e.target.value } })} className="w-full px-3 py-2 border border-[#203C30]/20 text-sm" />
         </div>
       </div>
+
+      <div className="bg-white border border-[#203C30]/12 p-6 space-y-4">
+        <div>
+          <h2 className="text-sm font-semibold text-[#142C24]">Tùy biến tối ưu Mobile</h2>
+          <p className="text-xs text-[#616D65] mt-0.5">Điều chỉnh trải nghiệm trên điện thoại theo thời gian thực.</p>
+        </div>
+        <label className="flex items-start gap-3 cursor-pointer py-2 border-b border-[#203C30]/8">
+          <input
+            type="checkbox"
+            checked={brandSettings.mobileHeroCompact ?? true}
+            onChange={(e) => updateBrandSettings({ mobileHeroCompact: e.target.checked })}
+            className="mt-0.5 accent-[#203C30]"
+          />
+          <div>
+            <p className="text-sm font-medium text-[#142C24]">Hero Banner vừa khít 1 màn hình Mobile</p>
+            <p className="text-xs text-[#616D65]">Hiển thị ảnh nền toàn khung kèm lớp phủ tương phản, tiêu đề và nút kêu gọi hành động gọn trong một viewport điện thoại.</p>
+          </div>
+        </label>
+        <label className="flex items-start gap-3 cursor-pointer py-2">
+          <input
+            type="checkbox"
+            checked={brandSettings.mobileBottomNavEnabled ?? true}
+            onChange={(e) => updateBrandSettings({ mobileBottomNavEnabled: e.target.checked })}
+            className="mt-0.5 accent-[#203C30]"
+          />
+          <div>
+            <p className="text-sm font-medium text-[#142C24]">Hiển thị thanh điều hướng dưới (Mobile Bottom Nav)</p>
+            <p className="text-xs text-[#616D65]">Thanh 5 nút thao tác ngón cái (Trang chủ, Sản phẩm, Quà tặng, Giỏ hàng, Tài khoản), tự ẩn ở trang chi tiết sản phẩm và thanh toán.</p>
+          </div>
+        </label>
+      </div>
     </div>
   );
 };

@@ -193,7 +193,7 @@ export const ScrollToTopFab: React.FC = () => {
       onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
       aria-label="Lên đầu trang"
       className={cn(
-        'fixed bottom-20 lg:bottom-6 right-5 z-30 w-11 h-11 bg-[#142C24] text-[#C8A96B] border border-[#C8A96B]/60 flex items-center justify-center transition-all duration-300 hover:bg-[#203C30]',
+        'fixed bottom-[calc(76px+env(safe-area-inset-bottom,0px))] lg:bottom-6 right-4 lg:right-5 z-30 w-11 h-11 bg-[#142C24] text-[#C8A96B] border border-[#C8A96B]/60 flex items-center justify-center transition-all duration-300 hover:bg-[#203C30]',
         show ? 'opacity-100 translate-y-0 pointer-events-auto' : 'opacity-0 translate-y-4 pointer-events-none'
       )}
     >

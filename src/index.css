@@ -30,6 +30,20 @@ html {
   font-family: var(--brand-font-body);
   color: var(--brand-charcoal);
   background-color: var(--brand-ivory);
+  overflow-x: clip;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  overflow-x: clip;
+}
+
+a, button {
+  touch-action: manipulation;
+}
+
+.safe-pb {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
 }
 
 .font-display {

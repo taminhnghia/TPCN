@@ -72,6 +72,8 @@ export const INITIAL_BRAND_SETTINGS: BrandSettings = {
     en: 'Complimentary shipping on orders over 2,000,000 VND · Product inquiry: 1900 0000 (Demo Mode)',
   },
   announcementLink: '/shipping',
+  mobileBottomNavEnabled: true,
+  mobileHeroCompact: true,
 };
 
 export const INITIAL_CATEGORIES: Category[] = [

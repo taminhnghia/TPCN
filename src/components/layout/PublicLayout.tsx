@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Heart, Menu, Search, ShoppingBag, User, X } from 'lucide-react';
+import { Gift, Heart, Home, LayoutGrid, Menu, Search, ShoppingBag, User, X } from 'lucide-react';
 import { useI18n } from '@/src/context/I18nContext';
 import { useStore } from '@/src/context/StoreContext';
 import { pickLang } from '@/src/lib/utils';
@@ -27,6 +27,10 @@ export const PublicLayout: React.FC<{ children: React.ReactNode }> = ({ children
 
   const isActive = (path: string) =>
     path === '/' ? location.pathname === '/' : location.pathname.startsWith(path);
+
+  const hideBottomNav =
+    location.pathname.startsWith('/products/') || location.pathname.startsWith('/checkout');
+  const showBottomNav = (brandSettings.mobileBottomNavEnabled ?? true) && !hideBottomNav;
 
   return (
     <div className="min-h-screen flex flex-col bg-[#F8F5EC] text-[#252525]">
@@ -64,11 +68,11 @@ export const PublicLayout: React.FC<{ children: React.ReactNode }> = ({ children
 
       {/* Section 02: Sticky Clean 3-Zone Header */}
       <header className="sticky top-0 z-40 bg-[#FFFFFF] border-b border-[#203C30]/12">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-6">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-14 lg:h-16 flex items-center justify-between gap-4 lg:gap-6">
           {/* Zone 1: Brand Wordmark */}
           <Link
             to="/"
-            className="font-display text-2xl font-semibold tracking-tight text-[#142C24] whitespace-nowrap shrink-0"
+            className="font-display text-xl sm:text-2xl font-semibold tracking-tight text-[#142C24] whitespace-nowrap shrink-0"
           >
             {brandSettings.brandName}
           </Link>
@@ -149,7 +153,12 @@ export const PublicLayout: React.FC<{ children: React.ReactNode }> = ({ children
               <span className="font-display text-2xl font-semibold text-[#142C24]">
                 {brandSettings.brandName}
               </span>
-              <button type="button" onClick={() => setMobileOpen(false)} aria-label="Đóng menu">
+              <button
+                type="button"
+                onClick={() => setMobileOpen(false)}
+                aria-label="Đóng menu"
+                className="w-10 h-10 flex items-center justify-center text-[#142C24]"
+              >
                 <X className="w-5 h-5" />
               </button>
             </div>
@@ -217,7 +226,7 @@ export const PublicLayout: React.FC<{ children: React.ReactNode }> = ({ children
       <main key={location.pathname} className="flex-1 animate-page-enter">{children}</main>
 
       {/* Section 15: Corporate Footer */}
-      <footer className="bg-[#142C24] text-[#F8F5EC]">
+      <footer className={`bg-[#142C24] text-[#F8F5EC] ${showBottomNav ? 'pb-20 lg:pb-0' : ''}`}>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10 pb-12 border-b border-[#F8F5EC]/12">
             <div>
@@ -302,6 +311,74 @@ export const PublicLayout: React.FC<{ children: React.ReactNode }> = ({ children
           </div>
         </div>
       </footer>
+
+      {/* Mobile Bottom Navigation Bar */}
+      {showBottomNav && (
+        <nav
+          aria-label="Điều hướng di động"
+          className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-white border-t border-[#203C30]/12 safe-pb"
+        >
+          <div className="grid grid-cols-5 h-[60px]">
+            {[
+              { to: '/', label: lang === 'vi' ? 'Trang chủ' : 'Home', icon: Home },
+              { to: '/shop', label: lang === 'vi' ? 'Sản phẩm' : 'Shop', icon: LayoutGrid },
+              { to: '/gift', label: lang === 'vi' ? 'Quà tặng' : 'Gifts', icon: Gift },
+            ].map(({ to, label, icon: Icon }) => {
+              const active = isActive(to);
+              return (
+                <Link
+                  key={to}
+                  to={to}
+                  className={`relative flex flex-col items-center justify-center gap-1 text-[11px] font-medium whitespace-nowrap transition-colors ${
+                    active ? 'text-[#142C24]' : 'text-[#74877A] active:text-[#142C24]'
+                  }`}
+                >
+                  {active && (
+                    <span
+                      aria-hidden="true"
+                      className="absolute top-0 inset-x-0 mx-auto w-8 h-[2px] bg-[#C8A96B]"
+                    />
+                  )}
+                  <Icon className="w-[18px] h-[18px]" strokeWidth={active ? 2.1 : 1.7} />
+                  <span>{label}</span>
+                </Link>
+              );
+            })}
+
+            <button
+              type="button"
+              onClick={() => setCartDrawerOpen(true)}
+              className="relative flex flex-col items-center justify-center gap-1 text-[11px] font-medium text-[#74877A] active:text-[#142C24] whitespace-nowrap transition-colors"
+            >
+              <span className="relative inline-flex items-center">
+                <ShoppingBag className="w-[18px] h-[18px]" strokeWidth={1.7} />
+                {cartCount > 0 && (
+                  <span className="ml-0.5 text-[10px] font-semibold text-[#142C24] tabular-nums leading-none">
+                    {cartCount}
+                  </span>
+                )}
+              </span>
+              <span>{lang === 'vi' ? 'Giỏ hàng' : 'Cart'}</span>
+            </button>
+
+            <Link
+              to="/account"
+              className={`relative flex flex-col items-center justify-center gap-1 text-[11px] font-medium whitespace-nowrap transition-colors ${
+                isActive('/account') ? 'text-[#142C24]' : 'text-[#74877A] active:text-[#142C24]'
+              }`}
+            >
+              {isActive('/account') && (
+                <span
+                  aria-hidden="true"
+                  className="absolute top-0 inset-x-0 mx-auto w-8 h-[2px] bg-[#C8A96B]"
+                />
+              )}
+              <User className="w-[18px] h-[18px]" strokeWidth={isActive('/account') ? 2.1 : 1.7} />
+              <span>{lang === 'vi' ? 'Tài khoản' : 'Account'}</span>
+            </Link>
+          </div>
+        </nav>
+      )}
 
       <CartDrawer />
       <QuickViewModal />
