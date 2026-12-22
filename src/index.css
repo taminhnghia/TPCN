@@ -1,0 +1,110 @@
+@import "tailwindcss";
+
+@theme {
+  --color-forest: #203C30;
+  --color-deep: #142C24;
+  --color-gold: #C8A96B;
+  --color-ivory: #F8F5EC;
+  --color-ivory-muted: #EFEADF;
+  --color-charcoal: #252525;
+  --color-muted-green: #74877A;
+  --font-display: "Cormorant Garamond", "Be Vietnam Pro", Georgia, serif;
+  --font-sans: "Be Vietnam Pro", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+:root {
+  --brand-primary: #203C30;
+  --brand-deep: #142C24;
+  --brand-accent: #C8A96B;
+  --brand-ivory: #F8F5EC;
+  --brand-charcoal: #252525;
+  --brand-muted: #74877A;
+  --brand-font-display: "Cormorant Garamond", "Be Vietnam Pro", Georgia, serif;
+  --brand-font-body: "Be Vietnam Pro", ui-sans-serif, system-ui, sans-serif;
+}
+
+html {
+  scroll-behavior: smooth;
+  font-family: var(--brand-font-body);
+  color: var(--brand-charcoal);
+  background-color: var(--brand-ivory);
+}
+
+.font-display {
+  font-family: var(--brand-font-display);
+}
+
+.font-body {
+  font-family: var(--brand-font-body);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Crisp accessible focus styles */
+:focus-visible {
+  outline: 2px solid var(--brand-primary);
+  outline-offset: 2px;
+}
+
+/* Smooth hairline motion without layout thrashing */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Subtle horizontal scrollbar hiding for horizontal tab bars */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Utility classes driven by dynamic Brand Settings variables */
+.bg-brand-primary {
+  background-color: var(--brand-primary);
+}
+.bg-brand-deep {
+  background-color: var(--brand-deep);
+}
+.bg-brand-accent {
+  background-color: var(--brand-accent);
+}
+.bg-brand-ivory {
+  background-color: var(--brand-ivory);
+}
+.text-brand-primary {
+  color: var(--brand-primary);
+}
+.text-brand-deep {
+  color: var(--brand-deep);
+}
+.text-brand-accent {
+  color: var(--brand-accent);
+}
+.text-brand-muted {
+  color: var(--brand-muted);
+}
+.border-brand-primary {
+  border-color: var(--brand-primary);
+}
+.border-brand-accent {
+  border-color: var(--brand-accent);
+}
+.hover\:bg-brand-deep:hover {
+  background-color: var(--brand-deep);
+}
+.hover\:text-brand-primary:hover {
+  color: var(--brand-primary);
+}
+.hover\:text-brand-accent:hover {
+  color: var(--brand-accent);
+}

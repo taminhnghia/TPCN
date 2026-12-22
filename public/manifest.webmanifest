@@ -1,0 +1,33 @@
+{
+  "id": "/",
+  "name": "Ginseng Corporate Website",
+  "short_name": "Ginseng",
+  "description": "Website doanh nghiệp và thương mại điện tử chuyên ngành cao sâm, nhân sâm, cao thảo dược và thực phẩm bảo vệ sức khỏe.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#142C24",
+  "theme_color": "#142C24",
+  "lang": "vi",
+  "icons": [
+    {
+      "src": "/pwa-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/pwa-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/pwa-maskable-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

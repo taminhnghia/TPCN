@@ -1,0 +1,680 @@
+import React, { useEffect, useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { ArrowRight, ChevronLeft, ChevronRight, FileCheck2, ShieldCheck, Sparkles, Star } from 'lucide-react';
+import { useI18n } from '@/src/context/I18nContext';
+import { useStore } from '@/src/context/StoreContext';
+import { useSeoMeta } from '@/src/lib/seo';
+import { formatDate, pickLang } from '@/src/lib/utils';
+import { trackEvent } from '@/src/lib/adapters';
+import { SafeImage } from '@/src/components/ui/SafeImage';
+import { ProductCard } from '@/src/components/ui/ProductCard';
+import { ASSETS } from '@/src/data/seedData';
+
+export const HomePage: React.FC = () => {
+  const {
+    brandSettings,
+    banners,
+    categories,
+    products,
+    ingredients,
+    qualityDocuments,
+    giftCollections,
+    reviews,
+    journalPosts,
+    homepageSections,
+    addSubscriber,
+  } = useStore();
+  const { lang } = useI18n();
+
+  const activeBanners = useMemo(
+    () =>
+      banners
+        .filter((b) => b.active)
+        .sort((a, b) => a.sortOrder - b.sortOrder)
+        .slice(0, 5),
+    [banners]
+  );
+  const [bannerIdx, setBannerIdx] = useState(0);
+  const [email, setEmail] = useState('');
+  const [consent, setConsent] = useState(false);
+
+  useEffect(() => {
+    if (activeBanners.length <= 1) return;
+    const timer = setInterval(() => {
+      setBannerIdx((prev) => (prev + 1) % activeBanners.length);
+    }, 6500);
+    return () => clearInterval(timer);
+  }, [activeBanners.length]);
+
+  useSeoMeta({
+    title: brandSettings.seoTitle,
+    description: brandSettings.seoDescription,
+    jsonLd: {
+      '@context': 'https://schema.org',
+      '@type': 'Organization',
+      name: brandSettings.brandName,
+      description: brandSettings.seoDescription,
+      url: typeof window !== 'undefined' ? window.location.origin : '/',
+    },
+  });
+
+  const activeCategories = useMemo(
+    () => categories.filter((c) => c.active).sort((a, b) => a.sortOrder - b.sortOrder),
+    [categories]
+  );
+
+  const featuredProducts = useMemo(
+    () => products.filter((p) => p.status === 'published' && p.isFeatured).slice(0, 6),
+    [products]
+  );
+
+  const verifiedDocs = useMemo(
+    () => qualityDocuments.filter((d) => d.verifiedByAdmin),
+    [qualityDocuments]
+  );
+
+  const approvedReviews = useMemo(
+    () => reviews.filter((r) => r.status === 'approved').slice(0, 3),
+    [reviews]
+  );
+
+  const latestPosts = useMemo(
+    () => journalPosts.filter((p) => p.status === 'published').slice(0, 3),
+    [journalPosts]
+  );
+
+  const handleNewsletter = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!email.trim() || !consent) return;
+    const ok = addSubscriber(email.trim(), consent);
+    if (ok) {
+      trackEvent('newsletter_subscription', { consented: true });
+      setEmail('');
+      setConsent(false);
+    }
+  };
+
+  const currentBanner = activeBanners[bannerIdx] || activeBanners[0];
+
+  const orderedSections = useMemo(
+    () => [...homepageSections].filter((s) => s.enabled).sort((a, b) => a.sortOrder - b.sortOrder),
+    [homepageSections]
+  );
+
+  const renderSection = (sectionId: string) => {
+    switch (sectionId) {
+      case 'hero': {
+        if (!currentBanner) return null;
+        return (
+          <section key="hero" className="relative bg-[#142C24] text-[#F8F5EC] overflow-hidden">
+            <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 min-h-[540px] lg:min-h-[600px] items-stretch">
+              <div className="lg:col-span-6 flex flex-col justify-center px-6 sm:px-10 lg:px-12 py-14 lg:py-20 relative z-10">
+                <p className="text-xs font-medium tracking-wider text-[#C8A96B] mb-4">
+                  {pickLang(currentBanner.eyebrow, lang)}
+                </p>
+                <h1 className="font-display text-4xl sm:text-5xl lg:text-6xl leading-[1.08] font-semibold text-[#F8F5EC] mb-5 [text-wrap:balance]">
+                  {pickLang(currentBanner.title, lang)}
+                </h1>
+                <p className="text-base sm:text-lg text-[#F8F5EC]/80 leading-relaxed max-w-xl mb-8">
+                  {pickLang(currentBanner.subtitle, lang)}
+                </p>
+                <div className="flex flex-wrap items-center gap-3">
+                  <Link
+                    to={currentBanner.primaryCtaHref}
+                    className="inline-flex items-center gap-2 px-6 py-3 bg-[#C8A96B] text-[#142C24] text-sm font-semibold hover:bg-[#d8bc82] transition-colors whitespace-nowrap shrink-0"
+                  >
+                    {pickLang(currentBanner.primaryCtaLabel, lang)}
+                    <ArrowRight className="w-4 h-4" />
+                  </Link>
+                  <Link
+                    to={currentBanner.secondaryCtaHref}
+                    className="inline-flex items-center gap-2 px-6 py-3 border border-[#F8F5EC]/35 text-[#F8F5EC] text-sm font-medium hover:bg-[#F8F5EC]/10 transition-colors whitespace-nowrap shrink-0"
+                  >
+                    {pickLang(currentBanner.secondaryCtaLabel, lang)}
+                  </Link>
+                </div>
+
+                {activeBanners.length > 1 && (
+                  <div className="mt-10 flex items-center gap-4">
+                    <div className="flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => setBannerIdx((i) => (i - 1 + activeBanners.length) % activeBanners.length)}
+                        aria-label="Banner trước"
+                        className="w-9 h-9 border border-[#F8F5EC]/25 flex items-center justify-center hover:border-[#C8A96B] hover:text-[#C8A96B] transition-colors"
+                      >
+                        <ChevronLeft className="w-4 h-4" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setBannerIdx((i) => (i + 1) % activeBanners.length)}
+                        aria-label="Banner tiếp theo"
+                        className="w-9 h-9 border border-[#F8F5EC]/25 flex items-center justify-center hover:border-[#C8A96B] hover:text-[#C8A96B] transition-colors"
+                      >
+                        <ChevronRight className="w-4 h-4" />
+                      </button>
+                    </div>
+                    <div className="flex items-center gap-2 text-xs font-mono text-[#F8F5EC]/70 tabular-nums">
+                      <span>{String(bannerIdx + 1).padStart(2, '0')}</span>
+                      <span aria-hidden="true">/</span>
+                      <span>{String(activeBanners.length).padStart(2, '0')}</span>
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              <div className="lg:col-span-6 relative min-h-[320px] lg:min-h-full">
+                <img
+                  src={currentBanner.imageUrl}
+                  alt={pickLang(currentBanner.title, lang)}
+                  className="absolute inset-0 w-full h-full object-cover"
+                  referrerPolicy="no-referrer"
+                />
+              </div>
+            </div>
+          </section>
+        );
+      }
+
+      case 'trust':
+        return (
+          <section key="trust" className="bg-white border-b border-[#203C30]/10">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-6 lg:gap-8">
+                {[
+                  {
+                    title: lang === 'vi' ? 'Nguồn gốc minh bạch' : 'Traceable sourcing',
+                    desc: lang === 'vi' ? 'Cấu trúc truy xuất hồ sơ nguyên liệu theo từng đợt.' : 'Batch-level ingredient documentation ready.',
+                  },
+                  {
+                    title: lang === 'vi' ? 'Kiểm soát chất lượng' : 'Quality governance',
+                    desc: lang === 'vi' ? 'Chỉ hiển thị hồ sơ đã qua kiểm duyệt.' : 'Only admin-verified dossiers are published.',
+                  },
+                  {
+                    title: lang === 'vi' ? 'Thông tin trung thực' : 'Transparent labeling',
+                    desc: lang === 'vi' ? 'Không phóng đại công dụng chữa bệnh.' : 'Strict non-medical claim compliance.',
+                  },
+                  {
+                    title: lang === 'vi' ? 'Phân phối chính ngạch' : 'Authorized channels',
+                    desc: lang === 'vi' ? 'Hệ thống đại lý & quà tặng doanh nghiệp rõ ràng.' : 'Direct retail & B2B distribution.',
+                  },
+                  {
+                    title: lang === 'vi' ? 'Chăm sóc tận tâm' : 'Dedicated care',
+                    desc: lang === 'vi' ? 'Hỗ trợ tư vấn bảo quản, đọc nhãn & đơn hàng.' : 'Clear guidance for orders & gifting.',
+                  },
+                ].map((item, idx) => (
+                  <div key={idx} className="flex flex-col gap-1.5">
+                    <span className="font-mono text-xs text-[#C8A96B] tabular-nums">
+                      0{idx + 1}.
+                    </span>
+                    <h2 className="text-sm font-semibold text-[#142C24]">{item.title}</h2>
+                    <p className="text-xs text-[#616D65] leading-relaxed">{item.desc}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </section>
+        );
+
+      case 'categories':
+        return (
+          <section key="categories" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-20">
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
+              <div>
+                <h2 className="font-display text-3xl sm:text-4xl text-[#142C24] mb-2">
+                  {lang === 'vi' ? 'Danh mục sản phẩm' : 'Product categories'}
+                </h2>
+                <p className="text-sm text-[#616D65]">
+                  {lang === 'vi'
+                    ? 'Đa dạng dòng cao sâm cô đặc, dạng stick tiện lợi và bộ quà tặng doanh nghiệp.'
+                    : 'Concentrated extracts, daily travel sticks, and presentation gift hampers.'}
+                </p>
+              </div>
+              <Link
+                to="/shop"
+                className="inline-flex items-center gap-1.5 text-sm font-medium text-[#203C30] hover:text-[#142C24] border-b border-[#C8A96B] pb-0.5 self-start sm:self-auto whitespace-nowrap shrink-0"
+              >
+                {lang === 'vi' ? 'Xem cửa hàng' : 'View shop'}
+                <ArrowRight className="w-4 h-4" />
+              </Link>
+            </div>
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-5">
+              {activeCategories.map((cat) => (
+                <Link
+                  key={cat.id}
+                  to={`/collections/${cat.slug}`}
+                  className="group bg-white border border-[#203C30]/10 hover:border-[#203C30]/35 transition-colors flex flex-col"
+                >
+                  <SafeImage
+                    src={cat.imageUrl}
+                    alt={pickLang(cat.name, lang)}
+                    aspectClass="aspect-[4/3]"
+                    className="group-hover:[&_img]:scale-[1.03]"
+                  />
+                  <div className="p-4 flex items-center justify-between gap-2">
+                    <span className="text-sm font-semibold text-[#142C24] truncate">
+                      {pickLang(cat.name, lang)}
+                    </span>
+                    <ArrowRight className="w-3.5 h-3.5 text-[#74877A] group-hover:text-[#142C24] shrink-0" />
+                  </div>
+                </Link>
+              ))}
+            </div>
+          </section>
+        );
+
+      case 'featured':
+        return (
+          <section key="featured" className="bg-white border-y border-[#203C30]/10">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-20">
+              <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
+                <div>
+                  <h2 className="font-display text-3xl sm:text-4xl text-[#142C24] mb-2">
+                    {lang === 'vi' ? 'Sản phẩm nổi bật' : 'Featured selections'}
+                  </h2>
+                  <p className="text-sm text-[#616D65]">
+                    {lang === 'vi'
+                      ? 'Dữ liệu minh họa cấu trúc danh mục chuẩn — thông tin sản phẩm thực tế cập nhật trong Admin.'
+                      : 'Illustrative sample listings ready to be replaced via the Admin catalog.'}
+                  </p>
+                </div>
+                <Link
+                  to="/shop"
+                  className="inline-flex items-center gap-1.5 text-sm font-medium text-[#203C30] border-b border-[#C8A96B] pb-0.5 self-start sm:self-auto whitespace-nowrap shrink-0"
+                >
+                  {lang === 'vi' ? 'Tất cả sản phẩm' : 'All products'}
+                  <ArrowRight className="w-4 h-4" />
+                </Link>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
+                {featuredProducts.map((product) => (
+                  <ProductCard key={product.id} product={product} />
+                ))}
+              </div>
+            </div>
+          </section>
+        );
+
+      case 'story':
+        return (
+          <section key="story" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-24">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
+              <div className="lg:col-span-6">
+                <SafeImage
+                  src={ASSETS.ingredients}
+                  alt={lang === 'vi' ? 'Nguyên liệu thảo dược chọn lọc' : 'Curated herbal ingredients'}
+                  aspectClass="aspect-[4/3]"
+                />
+              </div>
+              <div className="lg:col-span-6 space-y-5">
+                <p className="text-xs font-medium text-[#74877A]">
+                  {lang === 'vi' ? 'Câu chuyện thương hiệu' : 'Brand story'}
+                </p>
+                <h2 className="font-display text-3xl sm:text-4xl text-[#142C24] leading-tight [text-wrap:balance]">
+                  {lang === 'vi'
+                    ? 'Chuẩn mực thẩm mỹ đi cùng sự minh bạch thông tin'
+                    : 'Quiet craftsmanship guided by transparent standards'}
+                </h2>
+                <p className="text-[15px] text-[#4A584F] leading-relaxed">
+                  {lang === 'vi'
+                    ? 'Chúng tôi tin rằng niềm tin trong ngành thực phẩm thảo dược không đến từ lời quảng cáo hoa mỹ, mà được xây dựng từ từng thông tin thành phần rõ ràng, quy trình kiểm soát nghiêm túc và trải nghiệm chăm sóc khách hàng điềm đạm.'
+                    : 'Lasting trust in herbal wellness stems from clear ingredient disclosures, disciplined quality review, and respectful customer guidance rather than exaggerated promises.'}
+                </p>
+                <div className="pt-2">
+                  <Link
+                    to="/about"
+                    className="inline-flex items-center gap-2 px-5 py-2.5 border border-[#203C30] text-[#203C30] text-sm font-medium hover:bg-[#203C30] hover:text-[#F8F5EC] transition-colors"
+                  >
+                    {lang === 'vi' ? 'Tìm hiểu doanh nghiệp' : 'About our company'}
+                    <ArrowRight className="w-4 h-4" />
+                  </Link>
+                </div>
+              </div>
+            </div>
+          </section>
+        );
+
+      case 'ingredients':
+        return (
+          <section key="ingredients" className="bg-[#142C24] text-[#F8F5EC]">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-20">
+              <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
+                <div>
+                  <h2 className="font-display text-3xl sm:text-4xl text-[#F8F5EC] mb-2">
+                    {lang === 'vi' ? 'Khám phá nguyên liệu' : 'Ingredient discovery'}
+                  </h2>
+                  <p className="text-sm text-[#F8F5EC]/75">
+                    {lang === 'vi'
+                      ? 'Tìm hiểu đặc tính cảm quan, nguồn nguyên liệu và cách sử dụng của từng vị thảo dược.'
+                      : 'Explore the botanical character and traditional preparation of each ingredient.'}
+                  </p>
+                </div>
+                <Link
+                  to="/ingredients"
+                  className="inline-flex items-center gap-1.5 text-sm font-medium text-[#C8A96B] border-b border-[#C8A96B] pb-0.5 self-start sm:self-auto whitespace-nowrap shrink-0"
+                >
+                  {lang === 'vi' ? 'Thư viện nguyên liệu' : 'Full library'}
+                  <ArrowRight className="w-4 h-4" />
+                </Link>
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                {ingredients.slice(0, 4).map((ing) => (
+                  <Link
+                    key={ing.id}
+                    to={`/ingredients#${ing.slug}`}
+                    className="group border border-[#F8F5EC]/15 hover:border-[#C8A96B] transition-colors flex flex-col bg-[#203C30]/50"
+                  >
+                    <SafeImage
+                      src={ing.imageUrl}
+                      alt={pickLang(ing.name, lang)}
+                      aspectClass="aspect-[4/3]"
+                      className="group-hover:[&_img]:scale-[1.03]"
+                    />
+                    <div className="p-5 flex-1 flex flex-col">
+                      <p className="text-xs text-[#C8A96B] italic mb-1">{ing.scientificName}</p>
+                      <h3 className="text-base font-semibold text-[#F8F5EC] mb-2">
+                        {pickLang(ing.name, lang)}
+                      </h3>
+                      <p className="text-xs text-[#F8F5EC]/75 leading-relaxed line-clamp-3">
+                        {pickLang(ing.summary, lang)}
+                      </p>
+                    </div>
+                  </Link>
+                ))}
+              </div>
+            </div>
+          </section>
+        );
+
+      case 'quality':
+        return (
+          <section key="quality" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-20">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+              <div className="lg:col-span-5">
+                <h2 className="font-display text-3xl sm:text-4xl text-[#142C24] mb-4">
+                  {lang === 'vi' ? 'Chất lượng & quy trình' : 'Quality & governance'}
+                </h2>
+                <p className="text-sm text-[#4A584F] leading-relaxed mb-6">
+                  {lang === 'vi'
+                    ? 'Hệ thống chỉ công khai các hồ sơ, tiêu chuẩn và chứng nhận đã được Quản trị viên kiểm tra và phê duyệt. Mọi tài liệu mẫu Demo đều được đánh dấu rõ ràng.'
+                    : 'Only records reviewed and approved by administrators appear in our public Quality portal. Placeholder demo files remain clearly labeled.'}
+                </p>
+                <Link
+                  to="/quality"
+                  className="inline-flex items-center gap-2 text-sm font-medium text-[#203C30] border-b border-[#C8A96B] pb-0.5"
+                >
+                  {lang === 'vi' ? 'Xem hồ sơ chất lượng' : 'View quality records'}
+                  <ArrowRight className="w-4 h-4" />
+                </Link>
+              </div>
+              <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="bg-white border border-[#203C30]/12 p-6">
+                  <ShieldCheck className="w-5 h-5 text-[#203C30] mb-3" />
+                  <h3 className="text-sm font-semibold text-[#142C24] mb-1.5">
+                    {lang === 'vi' ? 'Kiểm duyệt nội dung pháp lý' : 'Legal content review'}
+                  </h3>
+                  <p className="text-xs text-[#616D65] leading-relaxed">
+                    {lang === 'vi'
+                      ? 'Mọi bài viết và công dụng công bố đi qua quy trình Nháp → Duyệt → Xuất bản.'
+                      : 'Articles and claims pass through Draft, Review, and Published approval states.'}
+                  </p>
+                </div>
+                <div className="bg-white border border-[#203C30]/12 p-6">
+                  <FileCheck2 className="w-5 h-5 text-[#203C30] mb-3" />
+                  <h3 className="text-sm font-semibold text-[#142C24] mb-1.5">
+                    {lang === 'vi' ? 'Hồ sơ công khai đã duyệt' : 'Verified public dossiers'}
+                  </h3>
+                  <p className="text-xs text-[#616D65] leading-relaxed">
+                    {verifiedDocs.length > 0
+                      ? lang === 'vi'
+                        ? `Hiện có ${verifiedDocs.length} tài liệu quy trình mẫu được đánh dấu hiển thị.`
+                        : `${verifiedDocs.length} sample SOP record(s) enabled for layout preview.`
+                      : lang === 'vi'
+                        ? 'Chưa có chứng nhận thật nào được xuất bản trong Demo Mode.'
+                        : 'No live certificates are published in Demo Mode.'}
+                  </p>
+                </div>
+              </div>
+            </div>
+          </section>
+        );
+
+      case 'gifts':
+        return (
+          <section key="gifts" className="bg-white border-y border-[#203C30]/10">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-20">
+              <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
+                <div>
+                  <h2 className="font-display text-3xl sm:text-4xl text-[#142C24] mb-2">
+                    {lang === 'vi' ? 'Bộ sưu tập quà tặng' : 'Gift collections'}
+                  </h2>
+                  <p className="text-sm text-[#616D65]">
+                    {lang === 'vi'
+                      ? 'Quà biếu cha mẹ, quà Tết, quà doanh nghiệp và quà tri ân đối tác.'
+                      : 'Curated hampers for parents, seasonal holidays, corporate teams, and partners.'}
+                  </p>
+                </div>
+                <Link
+                  to="/gift"
+                  className="inline-flex items-center gap-1.5 text-sm font-medium text-[#203C30] border-b border-[#C8A96B] pb-0.5 self-start sm:self-auto whitespace-nowrap shrink-0"
+                >
+                  {lang === 'vi' ? 'Khám phá quà tặng' : 'Explore gifts'}
+                  <ArrowRight className="w-4 h-4" />
+                </Link>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                {giftCollections.filter((g) => g.active).map((col) => (
+                  <Link
+                    key={col.id}
+                    to={`/collections/${col.slug}`}
+                    className="group flex flex-col border border-[#203C30]/10 hover:border-[#203C30]/35 transition-colors bg-[#F8F5EC]"
+                  >
+                    <SafeImage
+                      src={col.imageUrl}
+                      alt={pickLang(col.name, lang)}
+                      aspectClass="aspect-[4/3]"
+                      className="group-hover:[&_img]:scale-[1.03]"
+                    />
+                    <div className="p-5 flex-1 flex flex-col">
+                      <p className="text-xs text-[#74877A] mb-1">{pickLang(col.audience, lang)}</p>
+                      <h3 className="text-base font-semibold text-[#142C24] mb-2">
+                        {pickLang(col.name, lang)}
+                      </h3>
+                      <p className="text-xs text-[#555555] leading-relaxed line-clamp-2">
+                        {pickLang(col.description, lang)}
+                      </p>
+                    </div>
+                  </Link>
+                ))}
+              </div>
+            </div>
+          </section>
+        );
+
+      case 'reviews':
+        return (
+          <section key="reviews" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-20">
+            <div className="mb-10">
+              <h2 className="font-display text-3xl sm:text-4xl text-[#142C24] mb-2">
+                {lang === 'vi' ? 'Phản hồi đã kiểm duyệt' : 'Moderated customer reviews'}
+              </h2>
+              <p className="text-sm text-[#616D65]">
+                {lang === 'vi'
+                  ? 'Chỉ hiển thị đánh giá trải nghiệm thực tế/mẫu đã được duyệt; không đăng lời chứng thực về điều trị bệnh.'
+                  : 'Only approved experience feedback is displayed; no medical cure testimonials.'}
+              </p>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              {approvedReviews.map((rev) => (
+                <figure key={rev.id} className="bg-white border border-[#203C30]/12 p-6 flex flex-col justify-between">
+                  <div>
+                    <div className="flex items-center gap-0.5 text-[#C8A96B] mb-4" aria-label={`${rev.rating} trên 5 sao`}>
+                      {Array.from({ length: 5 }).map((_, i) => (
+                        <Star key={i} className={`w-4 h-4 ${i < rev.rating ? 'fill-current' : 'text-[#DCD8CE]'}`} />
+                      ))}
+                    </div>
+                    <blockquote className="text-sm text-[#333333] leading-relaxed mb-5">
+                      “{rev.comment}”
+                    </blockquote>
+                  </div>
+                  <figcaption className="text-xs text-[#616D65] pt-3 border-t border-[#203C30]/10">
+                    <span className="font-semibold text-[#142C24]">{rev.authorName}</span>
+                    <span className="mx-1.5" aria-hidden="true">·</span>
+                    <span>{rev.location}</span>
+                  </figcaption>
+                </figure>
+              ))}
+            </div>
+          </section>
+        );
+
+      case 'journal':
+        return (
+          <section key="journal" className="bg-white border-y border-[#203C30]/10">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-20">
+              <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
+                <div>
+                  <h2 className="font-display text-3xl sm:text-4xl text-[#142C24] mb-2">
+                    {lang === 'vi' ? 'Kiến thức & tin tức' : 'Journal & guides'}
+                  </h2>
+                  <p className="text-sm text-[#616D65]">
+                    {lang === 'vi'
+                      ? 'Hướng dẫn đọc nhãn, bảo quản cao sâm và câu chuyện nguyên liệu.'
+                      : 'Label-reading guides, preparation notes, and botanical heritage stories.'}
+                  </p>
+                </div>
+                <Link
+                  to="/journal"
+                  className="inline-flex items-center gap-1.5 text-sm font-medium text-[#203C30] border-b border-[#C8A96B] pb-0.5 self-start sm:self-auto whitespace-nowrap shrink-0"
+                >
+                  {lang === 'vi' ? 'Xem tất cả bài viết' : 'Read all articles'}
+                  <ArrowRight className="w-4 h-4" />
+                </Link>
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8">
+                {latestPosts.map((post) => (
+                  <article key={post.id} className="group flex flex-col">
+                    <Link to={`/journal/${post.slug}`} className="block mb-4">
+                      <SafeImage
+                        src={post.imageUrl}
+                        alt={pickLang(post.title, lang)}
+                        aspectClass="aspect-[4/3]"
+                        className="group-hover:[&_img]:scale-[1.03]"
+                      />
+                    </Link>
+                    <div className="flex items-center gap-2 text-xs text-[#74877A] mb-2">
+                      <span>{formatDate(post.publishedAt, lang)}</span>
+                      <span aria-hidden="true">·</span>
+                      <span>
+                        {post.readTimeMinutes} {lang === 'vi' ? 'phút đọc' : 'min read'}
+                      </span>
+                    </div>
+                    <Link
+                      to={`/journal/${post.slug}`}
+                      className="text-lg font-semibold text-[#142C24] hover:text-[#203C30] leading-snug mb-2"
+                    >
+                      {pickLang(post.title, lang)}
+                    </Link>
+                    <p className="text-sm text-[#555555] leading-relaxed line-clamp-2">
+                      {pickLang(post.excerpt, lang)}
+                    </p>
+                  </article>
+                ))}
+              </div>
+            </div>
+          </section>
+        );
+
+      case 'distributor':
+        return (
+          <section key="distributor" className="bg-[#203C30] text-[#F8F5EC]">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-20 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+              <div className="lg:col-span-8">
+                <p className="text-xs font-medium text-[#C8A96B] mb-3">
+                  {lang === 'vi' ? 'Hợp tác phân phối & B2B' : 'Distribution & corporate partnerships'}
+                </p>
+                <h2 className="font-display text-3xl sm:text-4xl text-[#F8F5EC] leading-tight mb-3 [text-wrap:balance]">
+                  {lang === 'vi'
+                    ? 'Đồng hành cùng hệ thống đại lý, nhà thuốc & doanh nghiệp'
+                    : 'Partner with our wholesale, pharmacy & gifting network'}
+                </h2>
+                <p className="text-sm sm:text-base text-[#F8F5EC]/80 max-w-2xl leading-relaxed">
+                  {lang === 'vi'
+                    ? 'Chính sách nhập hàng thương mại truyền thống, hỗ trợ tài liệu thông tin sản phẩm minh bạch và xuất hóa đơn đầy đủ. Không mô hình hoa hồng đa cấp.'
+                    : 'Straightforward commercial wholesale partnerships backed by transparent product documentation and formal invoicing.'}
+                </p>
+              </div>
+              <div className="lg:col-span-4 lg:flex lg:justify-end">
+                <Link
+                  to="/distributors"
+                  className="inline-flex items-center gap-2 px-7 py-3.5 bg-[#C8A96B] text-[#142C24] text-sm font-semibold hover:bg-[#d8bc82] transition-colors whitespace-nowrap shrink-0"
+                >
+                  {lang === 'vi' ? 'Đăng ký đại lý ngay' : 'Apply as distributor'}
+                  <ArrowRight className="w-4 h-4" />
+                </Link>
+              </div>
+            </div>
+          </section>
+        );
+
+      case 'newsletter':
+        return (
+          <section key="newsletter" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-20">
+            <div className="bg-white border border-[#203C30]/12 p-8 sm:p-12 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+              <div className="lg:col-span-6">
+                <h2 className="font-display text-3xl text-[#142C24] mb-2">
+                  {lang === 'vi' ? 'Đăng ký nhận tin & ưu đãi' : 'Subscribe to our journal & offers'}
+                </h2>
+                <p className="text-sm text-[#616D65] leading-relaxed">
+                  {lang === 'vi'
+                    ? 'Cập nhật kiến thức sử dụng thảo dược, bộ sưu tập quà tặng theo mùa và thông báo từ doanh nghiệp.'
+                    : 'Receive seasonal gifting releases, care guides, and verified brand announcements.'}
+                </p>
+              </div>
+              <form onSubmit={handleNewsletter} className="lg:col-span-6 space-y-3">
+                <div className="flex flex-col sm:flex-row gap-3">
+                  <input
+                    type="email"
+                    required
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder={lang === 'vi' ? 'Nhập email của bạn' : 'Enter your email address'}
+                    className="flex-1 px-4 py-3 border border-[#203C30]/25 bg-[#F8F5EC]/50 text-sm text-[#142C24] focus:border-[#203C30]"
+                  />
+                  <button
+                    type="submit"
+                    disabled={!consent}
+                    className="px-6 py-3 bg-[#203C30] text-[#F8F5EC] text-sm font-medium hover:bg-[#142C24] disabled:opacity-45 transition-colors whitespace-nowrap shrink-0"
+                  >
+                    {lang === 'vi' ? 'Đăng ký' : 'Subscribe'}
+                  </button>
+                </div>
+                <label className="flex items-start gap-2.5 text-xs text-[#616D65] cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={consent}
+                    onChange={(e) => setConsent(e.target.checked)}
+                    className="mt-0.5 accent-[#203C30]"
+                    required
+                  />
+                  <span>
+                    {lang === 'vi'
+                      ? 'Tôi đồng ý nhận email thông tin & ưu đãi theo Chính sách bảo mật dữ liệu cá nhân.'
+                      : 'I consent to receive marketing emails under the Privacy Policy.'}
+                  </span>
+                </label>
+              </form>
+            </div>
+          </section>
+        );
+
+      default:
+        return null;
+    }
+  };
+
+  // Prevent unused icon warning while keeping bundle tidy
+  void Sparkles;
+
+  return <div>{orderedSections.map((sec) => renderSection(sec.id))}</div>;
+};

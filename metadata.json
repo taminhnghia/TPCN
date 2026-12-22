@@ -1,0 +1,6 @@
+{
+  "name": "Ginseng Corporate Website",
+  "description": "Website doanh nghiệp và thương mại điện tử cao cấp chuyên ngành cao sâm, nhân sâm, cao thảo dược và thực phẩm bảo vệ sức khỏe.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
